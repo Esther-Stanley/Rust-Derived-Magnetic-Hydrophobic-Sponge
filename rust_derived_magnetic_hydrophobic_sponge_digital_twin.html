@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin: Rust-Derived Magnetic Hydrophobic Sponge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#090d16',
+              panel: '#0f172a',
+              card: '#162035',
+              border: '#233252',
+              accent: '#06b6d4',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom scientific scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #233252;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+    /* Custom range slider */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: #1e293b;
+      border-radius: 999px;
+      border: 1px solid #334155;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #06b6d4;
+      cursor: pointer;
+      -webkit-appearance: none;
+      margin-top: -6px;
+      box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid #233252;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #111c33 0%, #090e1a 100%);
+      border: 1px solid #233252;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Instrumentation Header -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-amber-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              Rust-Derived Magnetic Hydrophobic Sponge
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Digital Twin v2.4
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Valorization of Mild-Steel Rust → Fe₃O₄ Nanoparticles → Stearic-Acid PU Sponge for Oil-Water Separation
+          </p>
+        </div>
+      </div>
+
+      <!-- Safety & PPE Status Bar -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="toggleSafetyModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-medium transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>Lab Safety & SOP</span>
+        </button>
+        <button onclick="exportLabReport()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Export Viva Report</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage Navigation Tabs -->
+    <div class="max-w-7xl mx-auto mt-3 pt-2 border-t border-slate-800/60 flex overflow-x-auto gap-1.5 pb-1">
+      <button id="tab-stageA" onclick="switchStage('stageA')" class="stage-tab active flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+        <span class="w-5 h-5 rounded-md bg-cyan-500/30 flex items-center justify-center font-mono text-[11px]">A</span>
+        <span>Rust Dissolution & Iron Assay</span>
+      </button>
+      <button id="tab-stageB" onclick="switchStage('stageB')" class="stage-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-800/50 text-slate-400 hover:text-slate-200 border border-transparent">
+        <span class="w-5 h-5 rounded-md bg-slate-700/70 flex items-center justify-center font-mono text-[11px]">B</span>
+        <span>Fe₃O₄ Co-Precipitation</span>
+      </button>
+      <button id="tab-stageC" onclick="switchStage('stageC')" class="stage-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-800/50 text-slate-400 hover:text-slate-200 border border-transparent">
+        <span class="w-5 h-5 rounded-md bg-slate-700/70 flex items-center justify-center font-mono text-[11px]">C</span>
+        <span>Sponge Fabrication (S1 / S2 / S3)</span>
+      </button>
+      <button id="tab-stageD" onclick="switchStage('stageD')" class="stage-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-800/50 text-slate-400 hover:text-slate-200 border border-transparent">
+        <span class="w-5 h-5 rounded-md bg-slate-700/70 flex items-center justify-center font-mono text-[11px]">D</span>
+        <span>Oil Separation, Magnetic Retrieval & 5-Cycle Reuse</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    
+    <!-- Left / Center Primary Simulation Viewport (8 cols on lg) -->
+    <div class="lg:col-span-8 flex flex-col gap-5">
+
+      <!-- ========================================================= -->
+      <!-- STAGE A: Rust Dissolution & 1,10-Phenanthroline Assay     -->
+      <!-- ========================================================= -->
+      <section id="panel-stageA" class="stage-panel flex flex-col gap-4">
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Procedure Steps 1 – 4</span>
+              <h2 class="text-lg font-bold text-white">A. Rust Dissolution & 1,10-Phenanthroline UV–Vis Assay</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">
+                Fume Hood: <span class="text-emerald-400">ACTIVE</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Visual Beaker & Filtration + UV-Vis Cuvette Canvas -->
+          <div class="canvas-container mb-5" style="height: 250px;">
+            <canvas id="canvasStageA"></canvas>
+            <div class="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
+              <span class="px-2 py-1 rounded bg-slate-900/80 border border-slate-700 text-[11px] font-mono text-amber-300">
+                1. Dilute HCl Leaching (No Boiling)
+              </span>
+              <span class="px-2 py-1 rounded bg-slate-900/80 border border-slate-700 text-[11px] font-mono text-cyan-300">
+                2. Whatman No. 1 Filtration
+              </span>
+              <span class="px-2 py-1 rounded bg-slate-900/80 border border-slate-700 text-[11px] font-mono text-rose-300">
+                3. 1,10-Phenanthroline (510 nm)
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive Controls Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Rust Leaching Inputs -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center justify-between">
+                <span>1. Mild-Steel Rust Feedstock</span>
+                <span class="text-[11px] font-mono text-cyan-400">Unpainted / Clean</span>
+              </h3>
+              
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Collected Dry Rust Mass (g)</span>
+                  <span id="val-rustMass" class="font-mono font-semibold text-white">2.00 g</span>
+                </div>
+                <input id="input-rustMass" type="range" min="0.50" max="5.00" step="0.05" value="2.00" oninput="updateStageA()">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Soluble Iron Oxide Purity (%)</span>
+                  <span id="val-rustPurity" class="font-mono font-semibold text-white">82 %</span>
+                </div>
+                <input id="input-rustPurity" type="range" min="50" max="98" step="1" value="82" oninput="updateStageA()">
+                <p class="text-[11px] text-slate-500 mt-1">Insoluble silica/grit retained on Whatman No. 1 filter paper.</p>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Filtrate Stock Volume (mL)</span>
+                  <span id="val-filtrateVol" class="font-mono font-semibold text-white">100 mL</span>
+                </div>
+                <input id="input-filtrateVol" type="range" min="50" max="250" step="10" value="100" oninput="updateStageA()">
+              </div>
+            </div>
+
+            <!-- UV-Vis Phenanthroline Assay Inputs -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center justify-between">
+                <span>2. 1,10-Phenanthroline Assay (510 nm)</span>
+                <span class="text-[11px] font-mono text-rose-400">Aliquot Assay</span>
+              </h3>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Native Fe²⁺ Fraction in Rust (%)</span>
+                  <span id="val-nativeFe2Pct" class="font-mono font-semibold text-amber-300">12 %</span>
+                </div>
+                <input id="input-nativeFe2Pct" type="range" min="2" max="35" step="1" value="12" oninput="updateStageA()">
+                <p class="text-[11px] text-slate-500 mt-1">Rust is predominantly Fe³⁺ (FeOOH / Fe₂O₃) with minor Fe²⁺.</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800">
+                  <div class="text-[10px] text-slate-400">Aliquot 1 (+NH₂OH·HCl)</div>
+                  <div class="text-xs font-mono font-semibold text-rose-400 mt-0.5">Total Fe: <span id="read-totalFeM">0.205 M</span></div>
+                  <div class="text-[10px] font-mono text-slate-500">Abs₅₁₀: <span id="read-absTotal">0.842</span></div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800">
+                  <div class="text-[10px] text-slate-400">Aliquot 2 (No Reductant)</div>
+                  <div class="text-xs font-mono font-semibold text-amber-400 mt-0.5">Native Fe²⁺: <span id="read-fe2M">0.025 M</span></div>
+                  <div class="text-[10px] font-mono text-slate-500">Abs₅₁₀: <span id="read-absFe2">0.101</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stoichiometric Adjustment Banner -->
+          <div class="mt-4 p-4 rounded-xl bg-gradient-to-r from-cyan-950/60 via-slate-900 to-emerald-950/50 border border-cyan-500/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-cyan-300 uppercase tracking-wider">Stoichiometric Adjustment (Target Fe³⁺ : Fe²⁺ = 2 : 1)</div>
+                <p class="text-xs text-slate-300 mt-1">
+                  Calculated <span class="font-mono text-white">[Fe³⁺] = [Total Fe] − [Fe²⁺] = <span id="read-fe3M" class="text-cyan-300 font-bold">0.180 M</span></span> 
+                  (<span id="read-fe3Moles" class="font-mono">18.04 mmol</span>). Current ratio: <span id="read-currentRatio" class="font-mono text-amber-300">7.3 : 1</span>.
+                </p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="text-right">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400">Add FeSO₄·7H₂O (278.01 g/mol)</div>
+                  <div id="read-feso4Mass" class="text-xl font-mono font-bold text-emerald-400">1.82 g</div>
+                </div>
+                <button id="btn-addFeSO4" onclick="doseFerrousSalt()" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition shadow-lg shadow-emerald-500/20">
+                  Dose FeSO₄·7H₂O
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- STAGE B: Co-Precipitation of Magnetic Iron Oxide          -->
+      <!-- ========================================================= -->
+      <section id="panel-stageB" class="stage-panel hidden flex-col gap-4">
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Procedure Steps 5 – 8</span>
+              <h2 class="text-lg font-bold text-white">B. Co-Precipitation of Magnetic Iron Oxide (Fe₃O₄)</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="badge-stoichStatus" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
+                Ratio: 2.0 : 1 (Adjusted)
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive Beaker & Magnet Pull Canvas -->
+          <div class="canvas-container mb-5" style="height: 280px;">
+            <canvas id="canvasStageB"></canvas>
+            <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="px-2.5 py-1 rounded bg-slate-900/85 border border-slate-700 text-[11px] font-mono text-slate-200">
+                Fe²⁺ + 2Fe³⁺ + 8OH⁻ → <span class="text-cyan-400 font-bold">Fe₃O₄(s)↓</span> + 4H₂O
+              </div>
+              <button id="btn-toggleMagnetB" onclick="toggleMagnetB()" class="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-200 text-xs font-semibold transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span id="text-magnetB">Apply External Magnet</span>
+              </button>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono pointer-events-none">
+              <span id="overlay-phaseLabel" class="px-2.5 py-1 rounded bg-slate-900/85 border border-slate-700 text-amber-300">
+                Acidic Iron Solution (pH 2.0) — Dissolved Ions
+              </span>
+              <span id="overlay-yieldMass" class="px-2.5 py-1 rounded bg-slate-900/85 border border-slate-700 text-cyan-300">
+                Theoretical Fe₃O₄ Yield: 2.09 g
+              </span>
+            </div>
+          </div>
+
+          <!-- Reaction Controls -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-semibold text-slate-300">Dilute Aqueous NH₃ Addition (pH)</span>
+                <span id="val-rxnPH" class="font-mono text-sm font-bold text-cyan-400">pH 2.0</span>
+              </div>
+              <input id="input-rxnPH" type="range" min="2.0" max="11.0" step="0.2" value="2.0" oninput="updateStageB()">
+              <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                <span>pH 2 (Acidic)</span>
+                <span class="text-amber-400">pH 6 (Oxyhydroxides)</span>
+                <span class="text-emerald-400">pH 9–10 (Target)</span>
+              </div>
+              <div class="flex gap-2 mt-1">
+                <button onclick="setTargetCoPrecip()" class="flex-1 py-1.5 px-3 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-medium transition">
+                  Titrate Slowly to pH 9.5 & 70°C
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-semibold text-slate-300">Reaction Temperature (°C)</span>
+                <span id="val-rxnTemp" class="font-mono text-sm font-bold text-amber-400">25 °C</span>
+              </div>
+              <input id="input-rxnTemp" type="range" min="25" max="85" step="1" value="25" oninput="updateStageB()">
+              <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                <span>25°C (Room Temp)</span>
+                <span class="text-emerald-400">60–80°C (Optimal Crystallinity)</span>
+              </div>
+              <p class="text-[11px] text-slate-400">
+                Stir 20–30 min, wash until neutral pH, dry at 60–80 °C.
+              </p>
+            </div>
+          </div>
+
+          <!-- Conservative XRD & Phase Interpretation Card -->
+          <div id="card-phaseAnalysis" class="mt-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Phase & Magnetic Assessment</span>
+                <span id="badge-magneticQuality" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">Unprecipitated</span>
+              </div>
+              <p id="text-phaseNote" class="text-xs text-slate-400 mt-1">
+                Increase pH to 9–10 with dilute NH₃ under stirring to nucleate black magnetic iron oxide nanoparticles. Note: Colour alone does not confirm pure Fe₃O₄ without XRD; report conservatively as "magnetic iron-oxide-rich product".
+              </p>
+            </div>
+            <div class="shrink-0 text-right font-mono">
+              <div class="text-[10px] text-slate-500">Magnetic Susceptibility</div>
+              <div id="read-magScore" class="text-lg font-bold text-slate-400">0 %</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- STAGE C: Sponge Fabrication (S1, S2, S3)                  -->
+      <!-- ========================================================= -->
+      <section id="panel-stageC" class="stage-panel hidden flex-col gap-4">
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Procedure Steps 9 – 12</span>
+              <h2 class="text-lg font-bold text-white">C. Sponge Fabrication & Micro-Pore Digital Twin</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">
+                Dimensions: 5 × 5 × 2 cm (50 cm³)
+              </span>
+            </div>
+          </div>
+
+          <!-- Sample Selector Cards (S1, S2, S3) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <button onclick="selectFabricationSample('S1')" id="fab-card-S1" class="text-left p-3.5 rounded-xl bg-cyan-500/15 border-2 border-cyan-400 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono font-bold text-sm text-white">S1 — Plain PU</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300">Baseline</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Untreated open-cell polyurethane. Amphiphilic (absorbs both water & oil), non-magnetic.</p>
+              <div class="mt-2 pt-2 border-t border-slate-700/60 flex justify-between text-[11px] font-mono">
+                <span class="text-slate-400">WCA: <strong class="text-rose-400">~68°</strong></span>
+                <span class="text-slate-400">Mag: <strong class="text-slate-500">None</strong></span>
+              </div>
+            </button>
+
+            <button onclick="selectFabricationSample('S2')" id="fab-card-S2" class="text-left p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-600 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono font-bold text-sm text-white">S2 — Hydrophobic</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] font-mono text-amber-300">Control</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Coated with stearic acid in ethanol. Repels water, selectively absorbs oil, non-magnetic.</p>
+              <div class="mt-2 pt-2 border-t border-slate-800 flex justify-between text-[11px] font-mono">
+                <span class="text-slate-400">WCA: <strong class="text-emerald-400">~138°</strong></span>
+                <span class="text-slate-400">Mag: <strong class="text-slate-500">None</strong></span>
+              </div>
+            </button>
+
+            <button onclick="selectFabricationSample('S3')" id="fab-card-S3" class="text-left p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-600 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono font-bold text-sm text-white">S3 — Mag + Hydro</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-[10px] font-mono text-emerald-300">Target</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Rust-derived Fe₃O₄ (+ graphite) + stearic acid overcoat. Super-hydrophobic & magnetically guided.</p>
+              <div class="mt-2 pt-2 border-t border-slate-800 flex justify-between text-[11px] font-mono">
+                <span class="text-slate-400">WCA: <strong class="text-emerald-400">~146°</strong></span>
+                <span class="text-slate-400">Mag: <strong class="text-cyan-400">Strong</strong></span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Micro-Pore Cross Section & Wettability Contact Angle Canvas -->
+          <div class="canvas-container mb-4" style="height: 270px;">
+            <canvas id="canvasStageC"></canvas>
+            <div class="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
+              <span id="overlay-poreTitle" class="px-2.5 py-1 rounded bg-slate-900/85 border border-slate-700 text-[11px] font-mono text-cyan-300">
+                Micro-Pore Architecture: S1 (Untreated PU Skeleton)
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap justify-between gap-2 pointer-events-auto">
+              <button onclick="dropTestLiquid('water')" class="px-3 py-1.5 rounded-lg bg-blue-500/25 hover:bg-blue-500/40 border border-blue-400/50 text-blue-200 text-xs font-semibold transition">
+                💧 Drop Water Droplet (Test WCA)
+              </button>
+              <button onclick="dropTestLiquid('oil')" class="px-3 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-xs font-semibold transition">
+                🛢️ Drop Cooking Oil Droplet
+              </button>
+              <button onclick="runRinseTest()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
+                🧪 Run Shedding / Rinse Check
+              </button>
+            </div>
+          </div>
+
+          <!-- Fabrication Parameters & Rinse Verification -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">Fe₃O₄ Nanoparticle Loading on S3</span>
+                <span id="val-npLoading" class="font-mono font-bold text-cyan-400">22 wt% (Optimal)</span>
+              </div>
+              <input id="input-npLoading" type="range" min="5" max="45" step="1" value="22" oninput="updateStageC()">
+              <p class="text-[11px] text-slate-400 mt-1.5">
+                Compress/release gently in ethanol suspension. Overloading (&gt;35 wt%) blocks internal pores and reduces oil capacity.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Immobilisation & Shedding Status</span>
+                <span id="badge-rinseResult" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px]">PASS (Stearic Acid Anchored)</span>
+              </div>
+              <p id="text-rinseNote" class="text-[11px] text-slate-400 mt-1">
+                Stearic acid hydrophobic overcoat locks Fe₃O₄ onto PU struts. Never use open flames near ethanol during drying.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- STAGE D: Interactive Oil-Water Tray & 5-Cycle Reuse       -->
+      <!-- ========================================================= -->
+      <section id="panel-stageD" class="stage-panel hidden flex-col gap-4">
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Procedure Steps 13 – 17</span>
+              <h2 class="text-lg font-bold text-white">D. Interactive Oil-Water Tray, Magnetic Retrieval & 5-Cycle Lab</h2>
+            </div>
+            <!-- Active Sponge Sample Selector -->
+            <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button onclick="setTraySample('S1')" id="tray-btn-S1" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition">S1 (Plain)</button>
+              <button onclick="setTraySample('S2')" id="tray-btn-S2" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition">S2 (Hydro)</button>
+              <button onclick="setTraySample('S3')" id="tray-btn-S3" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition">S3 (Mag+Hydro)</button>
+            </div>
+          </div>
+
+          <!-- Interactive Oil-Water Separation Tray Canvas -->
+          <div class="canvas-container mb-4 select-none" style="height: 310px;">
+            <canvas id="canvasStageD" class="cursor-crosshair"></canvas>
+            
+            <!-- Top Telemetry HUD -->
+            <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700 text-[11px] font-mono text-white">
+                  Sample: <strong id="hud-sampleName" class="text-cyan-400">S3</strong> | Cycle: <strong id="hud-cycleNum" class="text-amber-300">1 / 5</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700 text-[11px] font-mono text-slate-300">
+                  M₁ (Dry): <strong id="hud-m1" class="text-white">1.45 g</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700 text-[11px] font-mono text-slate-300">
+                  M₂ (Wet): <strong id="hud-m2" class="text-emerald-400">1.45 g</strong>
+                </span>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700 text-[11px] font-mono text-amber-300">
+                Oil Slick Remaining: <strong id="hud-oilLeft">100%</strong>
+              </span>
+            </div>
+
+            <!-- Interaction Hint Overlay -->
+            <div id="hud-trayHint" class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+              <span class="px-3 py-1.5 rounded-lg bg-slate-950/85 border border-cyan-500/30 text-xs text-cyan-200">
+                🧲 <strong>Drag/Move cursor</strong> over the tray to guide <strong>S3</strong> magnetically without direct contact!
+              </span>
+              <span class="px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700 text-[11px] font-mono text-slate-300">
+                Live Q: <strong id="hud-liveQ" class="text-cyan-400">0.00 g/g</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- Tray Action Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+            <button onclick="autoSweepMagnet()" class="py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <span>🧲 Auto-Guide Sweep</span>
+            </button>
+            <button onclick="squeezeAndRecordCycle()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-lg shadow-emerald-500/20">
+              <span>🧪 Squeeze & Log Cycle</span>
+            </button>
+            <button onclick="runAllFiveCycles()" class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <span>⚡ Simulate 5 Cycles</span>
+            </button>
+            <button onclick="resetTrayExperiment()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <span>↺ Fresh Oil-Water Tray</span>
+            </button>
+          </div>
+
+          <!-- 5-Cycle Reusability Chart & Comparative Data Table -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- 5-Cycle Capacity Retention Chart -->
+            <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">5-Cycle Capacity Retention (Qₙ / Q₁)</h3>
+                <span class="text-[11px] font-mono text-cyan-400" id="chart-activeSampleTag">Active: S3</span>
+              </div>
+              <div class="relative w-full" style="height: 170px;">
+                <canvas id="canvasCycleChart"></canvas>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-2">
+                S3 retains &gt;88% capacity after 5 mechanical squeezes with minimal particle shedding.
+              </p>
+            </div>
+
+            <!-- Comparative Replicate Summary Table (S1 vs S2 vs S3) -->
+            <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Comparative Performance (n = 3 Replicates)</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-800 text-[11px] font-mono text-slate-400">
+                        <th class="py-1.5 pr-2">Sample</th>
+                        <th class="py-1.5 px-2">Total Q (g/g)</th>
+                        <th class="py-1.5 px-2">Water Uptake</th>
+                        <th class="py-1.5 px-2">Mag. Guide</th>
+                        <th class="py-1.5 pl-2">C5 Ret.</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60 font-mono text-[11px]">
+                      <tr class="text-slate-300">
+                        <td class="py-2 pr-2 font-bold text-slate-200">S1 (Plain)</td>
+                        <td class="py-2 px-2">24.8 ± 1.4*</td>
+                        <td class="py-2 px-2 text-rose-400">High (~62%)</td>
+                        <td class="py-2 px-2 text-slate-500">No (Sinks)</td>
+                        <td class="py-2 pl-2">68%</td>
+                      </tr>
+                      <tr class="text-slate-300">
+                        <td class="py-2 pr-2 font-bold text-amber-300">S2 (Hydro)</td>
+                        <td class="py-2 px-2">19.4 ± 0.8</td>
+                        <td class="py-2 px-2 text-emerald-400">Low (&lt;4%)</td>
+                        <td class="py-2 px-2 text-slate-500">No (Manual)</td>
+                        <td class="py-2 pl-2">91%</td>
+                      </tr>
+                      <tr class="bg-cyan-500/10 text-cyan-200">
+                        <td class="py-2 pr-2 font-bold text-cyan-300">S3 (Mag+Hy)</td>
+                        <td class="py-2 px-2 font-bold">18.6 ± 0.7</td>
+                        <td class="py-2 px-2 text-emerald-400">Low (&lt;3%)</td>
+                        <td class="py-2 px-2 text-cyan-300">Yes (~4.2 s)</td>
+                        <td class="py-2 pl-2 font-bold">89%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-500 mt-2">
+                *Note: S1 gravimetric Q = (M₂ − M₁)/M₁ appears high due to heavy co-absorbed water; S2 & S3 selectively absorb cooking oil.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Right Sidebar: Live Lab Notebook, Formulas & Event Log (4 cols on lg) -->
+    <aside class="lg:col-span-4 flex flex-col gap-5">
+      
+      <!-- Live Formula & Stoichiometry Card -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span>Core Equations & Live Values</span>
+          </h3>
+          <span class="text-[10px] font-mono text-slate-400">Section 4</span>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <!-- Eq 1 -->
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] font-semibold text-slate-400 mb-0.5">1. Target Co-Precipitation</div>
+            <div class="font-mono text-[11px] text-cyan-300">Fe²⁺ + 2Fe³⁺ + 8OH⁻ → Fe₃O₄(s) + 4H₂O</div>
+          </div>
+
+          <!-- Eq 2 -->
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] font-semibold text-slate-400 mb-0.5">2. Ferrous Salt Adjustment</div>
+            <div class="font-mono text-[11px] text-slate-200">n(Fe²⁺)req = n(Fe³⁺)/2 − n(Fe²⁺)init</div>
+            <div class="font-mono text-[11px] text-emerald-400 mt-1">
+              m(FeSO₄·7H₂O) = <span id="side-feso4Mass">1.82 g</span>
+            </div>
+          </div>
+
+          <!-- Eq 3 -->
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] font-semibold text-slate-400 mb-0.5">3. Gravimetric Absorption Capacity</div>
+            <div class="font-mono text-[11px] text-slate-200">Q = (M₂ − M₁) / M₁ (g/g)</div>
+            <div class="font-mono text-[11px] text-amber-300 mt-1">
+              Current Q: <span id="side-currentQ">0.00 g/g</span>
+            </div>
+          </div>
+
+          <!-- Eq 4 -->
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] font-semibold text-slate-400 mb-0.5">4. Recovery & Retention</div>
+            <div class="font-mono text-[11px] text-slate-200">Retention (%) = (Qₙ / Q₁) × 100</div>
+            <div class="font-mono text-[11px] text-cyan-300 mt-1">
+              Oil Recovery: <span id="side-oilRecovery">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Digital Lab Notebook Log -->
+      <div class="glass-panel rounded-2xl p-4 flex-1 flex flex-col min-h-[260px]">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Live Lab Notebook Log</span>
+          </h3>
+          <button onclick="clearLabLog()" class="text-[11px] text-slate-500 hover:text-slate-300">Clear</button>
+        </div>
+        <div id="lab-log-feed" class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[320px] font-mono text-[11px]">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Safety & Methodology Modal -->
+  <div id="safety-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div class="flex items-center gap-2 text-amber-400 font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <h3>Mandatory Laboratory Safety & Scientific Rigor</h3>
+        </div>
+        <button onclick="toggleSafetyModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <li class="flex items-start gap-2">
+          <span class="text-amber-400 font-bold">1.</span>
+          <span><strong>Supervision & PPE:</strong> All HCl dissolution, NH₃ precipitation, solvent handling, and heating must be performed by trained students under faculty supervision inside a certified <strong>fume hood</strong> wearing splash goggles, chemical-resistant gloves, and lab coat.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-400 font-bold">2.</span>
+          <span><strong>Feedstock Purity:</strong> Use only clean, unpainted, ungalvanised mild-steel rust. Never use unknown scrap, galvanised/plated steel (zinc/chromium hazards), or oil/paint-contaminated rust.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-400 font-bold">3.</span>
+          <span><strong>Flammable Solvent Control:</strong> Use minimum ethanol/IPA for stearic acid and Fe₃O₄ dispersion. Keep strictly away from open flames or hotplates; dry in ventilated enclosures or approved low-temp ovens.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-400 font-bold">4.</span>
+          <span><strong>Conservative Phase Reporting:</strong> Black colour and magnetic response indicate a magnetic iron-oxide-rich product, not proven phase-pure Fe₃O₄ unless verified by X-ray Diffraction (XRD).</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-400 font-bold">5.</span>
+          <span><strong>Waste Disposal:</strong> Collect all acidic iron filtrates, alkaline supernatants, and used oil/solvent residues in labelled laboratory waste containers—never discharge into sinks.</span>
+        </li>
+      </ul>
+      <div class="mt-5 flex justify-end">
+        <button onclick="toggleSafetyModal()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 transition">
+          Acknowledge & Return to Digital Twin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Box (Replaces alert()) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+    <div class="px-4 py-3 rounded-xl bg-slate-900 border border-cyan-500/50 shadow-xl text-xs text-white flex items-center gap-2.5">
+      <span id="toast-icon" class="text-cyan-400 font-bold">ℹ</span>
+      <span id="toast-msg">Notification</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GLOBAL DIGITAL TWIN STATE
+    // =========================================================================
+    const state = {
+      activeStage: 'stageA',
+      // Stage A parameters
+      rustMass: 2.00,       // g
+      rustPurity: 82,       // % soluble Fe2O3/FeOOH equivalent
+      filtrateVol: 100,     // mL
+      nativeFe2Pct: 12,     // % of dissolved iron naturally in Fe2+ state
+      totalFeM: 0.205,      // mol/L
+      fe2M: 0.025,          // mol/L
+      fe3M: 0.180,          // mol/L
+      reqFeSO4Mass: 1.82,   // g of FeSO4.7H2O (MW = 278.01)
+      feSO4Dosed: false,
+
+      // Stage B parameters
+      rxnPH: 2.0,
+      rxnTemp: 25,
+      magnetBActive: false,
+      magnetPullProgress: 0,
+      stirAngle: 0,
+      particlesB: [],
+
+      // Stage C parameters
+      fabSample: 'S1',
+      npLoading: 22,
+      droplets: [],
+      rinseTested: false,
+
+      // Stage D parameters
+      traySample: 'S3',
+      cycleNum: 1,
+      spongeM1: 1.45,
+      spongeM2: 1.45,
+      oilAbsorbedG: 0,
+      waterAbsorbedG: 0,
+      spongePos: { x: 0.22, y: 0.5 },
+      targetPos: { x: 0.22, y: 0.5 },
+      magnetCursor: { x: 0.22, y: 0.5, active: false },
+      oilSlicks: [],
+      cycleHistory: {
+        S1: [24.8, 21.1, 18.9, 17.5, 16.8],
+        S2: [19.4, 18.9, 18.4, 18.0, 17.7],
+        S3: [18.6, 18.1, 17.5, 17.0, 16.6]
+      },
+      recordedCyclesS3: []
+    };
+
+    // =========================================================================
+    // UTILITY & LOGGING FUNCTIONS
+    // =========================================================================
+    function showToast(msg, icon = '✓') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+      }, 3200);
+    }
+
+    function logLabEvent(stageTag, message, colorClass = 'text-slate-300') {
+      const feed = document.getElementById('lab-log-feed');
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0];
+      const entry = document.createElement('div');
+      entry.className = 'p-2 rounded-lg bg-slate-900/90 border border-slate-800/90 leading-snug';
+      entry.innerHTML = `
+        <div class="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
+          <span class="font-bold text-cyan-400">[${stageTag}]</span>
+          <span>${ts}</span>
+        </div>
+        <div class="${colorClass}">${message}</div>
+      `;
+      feed.prepend(entry);
+    }
+
+    function clearLabLog() {
+      document.getElementById('lab-log-feed').innerHTML = '';
+      logLabEvent('SYS', 'Lab notebook cleared. Ready for new observations.');
+    }
+
+    function toggleSafetyModal() {
+      const modal = document.getElementById('safety-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    function switchStage(stageId) {
+      state.activeStage = stageId;
+      document.querySelectorAll('.stage-panel').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+      const activePanel = document.getElementById(`panel-${stageId}`);
+      activePanel.classList.remove('hidden');
+      activePanel.classList.add('flex');
+
+      document.querySelectorAll('.stage-tab').forEach(btn => {
+        btn.className = 'stage-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-800/50 text-slate-400 hover:text-slate-200 border border-transparent';
+      });
+      const activeBtn = document.getElementById(`tab-${stageId}`);
+      activeBtn.className = 'stage-tab active flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+
+      resizeAllCanvases();
+      if (stageId === 'stageD') {
+        drawCycleChart();
+      }
+    }
+
+    // =========================================================================
+    // STAGE A: RUST DISSOLUTION & 1,10-PHENANTHROLINE ASSAY
+    // =========================================================================
+    function updateStageA() {
+      state.rustMass = parseFloat(document.getElementById('input-rustMass').value);
+      state.rustPurity = parseFloat(document.getElementById('input-rustPurity').value);
+      state.filtrateVol = parseFloat(document.getElementById('input-filtrateVol').value);
+      state.nativeFe2Pct = parseFloat(document.getElementById('input-nativeFe2Pct').value);
+
+      document.getElementById('val-rustMass').textContent = `${state.rustMass.toFixed(2)} g`;
+      document.getElementById('val-rustPurity').textContent = `${state.rustPurity} %`;
+      document.getElementById('val-filtrateVol').textContent = `${state.filtrateVol} mL`;
+      document.getElementById('val-nativeFe2Pct').textContent = `${state.nativeFe2Pct} %`;
+
+      // Calculate dissolved iron moles (assuming soluble rust behaves as Fe2O3 eq, MW = 159.69 g/mol -> 2 mol Fe per mol Fe2O3)
+      const solubleMass = state.rustMass * (state.rustPurity / 100);
+      const totalFeMoles = (solubleMass / 159.69) * 2;
+      const volL = state.filtrateVol / 1000;
+
+      state.totalFeM = totalFeMoles / volL;
+      state.fe2M = state.totalFeM * (state.nativeFe2Pct / 100);
+      state.fe3M = state.totalFeM - state.fe2M;
+
+      const fe3Moles = state.fe3M * volL;
+      const fe2Moles = state.fe2M * volL;
+
+      // Required n(Fe2+) = n(Fe3+)/2 - n(Fe2+ already present)
+      const reqFe2Moles = Math.max(0, (fe3Moles / 2) - fe2Moles);
+      state.reqFeSO4Mass = reqFe2Moles * 278.01;
+
+      // Simulated UV-Vis Absorbance at 510 nm (with 200x dilution factor, epsilon ~ 11,100 L/mol·cm)
+      const absTotal = Math.min(1.95, (state.totalFeM / 250) * 1110);
+      const absFe2 = Math.min(1.95, (state.fe2M / 250) * 1110);
+
+      document.getElementById('read-totalFeM').textContent = `${state.totalFeM.toFixed(3)} M`;
+      document.getElementById('read-fe2M').textContent = `${state.fe2M.toFixed(3)} M`;
+      document.getElementById('read-fe3M').textContent = `${state.fe3M.toFixed(3)} M`;
+      document.getElementById('read-fe3Moles').textContent = `${(fe3Moles * 1000).toFixed(2)} mmol`;
+      document.getElementById('read-absTotal').textContent = absTotal.toFixed(3);
+      document.getElementById('read-absFe2').textContent = absFe2.toFixed(3);
+
+      const ratio = fe2Moles > 0 ? (fe3Moles / fe2Moles).toFixed(1) : '∞';
+      document.getElementById('read-currentRatio').textContent = state.feSO4Dosed ? '2.0 : 1 (Adjusted)' : `${ratio} : 1`;
+      document.getElementById('read-feso4Mass').textContent = `${state.reqFeSO4Mass.toFixed(2)} g`;
+      document.getElementById('side-feso4Mass').textContent = `${state.reqFeSO4Mass.toFixed(2)} g`;
+
+      // Update theoretical Fe3O4 yield in Stage B
+      const fe3o4Moles = fe3Moles / 2;
+      const fe3o4Mass = fe3o4Moles * 231.53;
+      document.getElementById('overlay-yieldMass').textContent = `Theoretical Fe₃O₄ Yield: ${fe3o4Mass.toFixed(2)} g`;
+    }
+
+    function doseFerrousSalt() {
+      state.feSO4Dosed = true;
+      document.getElementById('read-currentRatio').textContent = '2.0 : 1 (Adjusted)';
+      document.getElementById('read-currentRatio').className = 'font-mono text-emerald-400 font-bold';
+      document.getElementById('badge-stoichStatus').textContent = 'Ratio: 2.0 : 1 (Adjusted)';
+      logLabEvent(
+        'STAGE A',
+        `Assay complete: [Fe³⁺]=${state.fe3M.toFixed(3)} M, [Fe²⁺]=${state.fe2M.toFixed(3)} M. Added ${state.reqFeSO4Mass.toFixed(2)} g FeSO₄·7H₂O to achieve exact 2:1 molar ratio.`,
+        'text-emerald-300'
+      );
+      showToast(`Added ${state.reqFeSO4Mass.toFixed(2)} g FeSO₄·7H₂O — 2:1 ratio locked!`);
+    }
+
+    // =========================================================================
+    // STAGE B: CO-PRECIPITATION OF MAGNETIC IRON OXIDE
+    // =========================================================================
+    function initParticlesB() {
+      state.particlesB = [];
+      for (let i = 0; i < 140; i++) {
+        state.particlesB.push({
+          rx: (Math.random() - 0.5) * 0.85,
+          ry: 0.25 + Math.random() * 0.7,
+          size: 2 + Math.random() * 2.5,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function updateStageB() {
+      state.rxnPH = parseFloat(document.getElementById('input-rxnPH').value);
+      state.rxnTemp = parseFloat(document.getElementById('input-rxnTemp').value);
+
+      document.getElementById('val-rxnPH').textContent = `pH ${state.rxnPH.toFixed(1)}`;
+      document.getElementById('val-rxnTemp').textContent = `${state.rxnTemp} °C`;
+
+      const phaseLabel = document.getElementById('overlay-phaseLabel');
+      const magBadge = document.getElementById('badge-magneticQuality');
+      const phaseNote = document.getElementById('text-phaseNote');
+      const magScoreEl = document.getElementById('read-magScore');
+
+      let magScore = 0;
+      if (state.rxnPH < 4.5) {
+        phaseLabel.textContent = `Acidic Iron Solution (pH ${state.rxnPH.toFixed(1)}) — Dissolved Fe³⁺/Fe²⁺`;
+        phaseLabel.className = 'px-2.5 py-1 rounded bg-slate-900/85 border border-amber-500/40 text-amber-300';
+        magBadge.textContent = 'No Precipitate';
+        magBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400';
+        phaseNote.textContent = 'Solution remains clear yellow-amber. Slowly add dilute aqueous NH₃ with continuous stirring to initiate nucleation.';
+        magScore = 0;
+      } else if (state.rxnPH < 8.5) {
+        phaseLabel.textContent = `Intermediate pH ${state.rxnPH.toFixed(1)} — Mixed Fe(OH)₃ / Goethite Gel`;
+        phaseLabel.className = 'px-2.5 py-1 rounded bg-slate-900/85 border border-orange-500/40 text-orange-300';
+        magBadge.textContent = 'Weak / Non-Magnetic';
+        magBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 text-amber-300';
+        phaseNote.textContent = 'Brownish hydroxide intermediates dominate below pH 8.5. Continue slow NH₃ addition into pH 9–10 window.';
+        magScore = Math.round((state.rxnPH - 4.5) * 8);
+      } else if (state.rxnPH <= 10.4) {
+        const tempBonus = (state.rxnTemp >= 60 && state.rxnTemp <= 80) ? 1.0 : 0.82;
+        const stoichBonus = state.feSO4Dosed ? 1.0 : 0.65;
+        magScore = Math.min(98, Math.round(96 * tempBonus * stoichBonus));
+        phaseLabel.textContent = `Alkaline pH ${state.rxnPH.toFixed(1)} @ ${state.rxnTemp}°C — Black Magnetic Precipitate`;
+        phaseLabel.className = 'px-2.5 py-1 rounded bg-slate-900/85 border border-emerald-500/50 text-emerald-300';
+        magBadge.textContent = magScore >= 85 ? 'High Magnetic Response' : 'Moderate Magnetic Response';
+        magBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300';
+        phaseNote.textContent = state.feSO4Dosed
+          ? 'Optimal pH 9–10 and 2:1 ratio achieved! Product is strongly attracted to external magnet. Conservatively reported as magnetic iron-oxide-rich product (pending XRD confirmation).'
+          : 'Black precipitate formed, but FeSO₄·7H₂O was not dosed in Stage A—excess Fe³⁺ reduces pure Fe₃O₄ yield.';
+      } else {
+        phaseLabel.textContent = `Excess Alkali (pH ${state.rxnPH.toFixed(1)}) — Risk of Surface Oxidation`;
+        phaseLabel.className = 'px-2.5 py-1 rounded bg-slate-900/85 border border-rose-500/40 text-rose-300';
+        magBadge.textContent = 'Over-Alkaline';
+        magBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-rose-500/20 text-rose-300';
+        phaseNote.textContent = 'pH > 10.5 exceeds target range. Keep pH strictly within 9–10 and wash precipitate to neutral pH.';
+        magScore = 72;
+      }
+
+      magScoreEl.textContent = `${magScore} %`;
+      magScoreEl.className = magScore >= 80 ? 'text-lg font-bold text-emerald-400' : (magScore > 30 ? 'text-lg font-bold text-amber-400' : 'text-lg font-bold text-slate-400');
+    }
+
+    function setTargetCoPrecip() {
+      document.getElementById('input-rxnPH').value = 9.5;
+      document.getElementById('input-rxnTemp').value = 70;
+      updateStageB();
+      logLabEvent(
+        'STAGE B',
+        'Titrated slowly with dilute NH₃ to pH 9.5 at 70 °C. Dense black magnetic iron-oxide precipitate formed.',
+        'text-cyan-300'
+      );
+      showToast('Co-precipitation set to pH 9.5 & 70 °C!');
+    }
+
+    function toggleMagnetB() {
+      state.magnetBActive = !state.magnetBActive;
+      const btnText = document.getElementById('text-magnetB');
+      btnText.textContent = state.magnetBActive ? 'Remove External Magnet' : 'Apply External Magnet';
+      if (state.magnetBActive) {
+        logLabEvent('STAGE B', 'External magnet applied to beaker wall: magnetic nanoparticles pulled cleanly for supernatant decantation.');
+      }
+    }
+
+    // =========================================================================
+    // STAGE C: SPONGE FABRICATION & MICRO-PORE TWIN
+    // =========================================================================
+    function selectFabricationSample(sample) {
+      state.fabSample = sample;
+      ['S1', 'S2', 'S3'].forEach(s => {
+        const card = document.getElementById(`fab-card-${s}`);
+        if (s === sample) {
+          card.className = 'text-left p-3.5 rounded-xl bg-cyan-500/15 border-2 border-cyan-400 transition';
+        } else {
+          card.className = 'text-left p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-600 transition';
+        }
+      });
+
+      const titles = {
+        S1: 'Micro-Pore Architecture: S1 (Untreated Hydrophilic PU Skeleton)',
+        S2: 'Micro-Pore Architecture: S2 (Stearic-Acid Hydrophobic Coating)',
+        S3: 'Micro-Pore Architecture: S3 (Rust-Fe₃O₄ + Stearic-Acid Nanocomposite)'
+      };
+      document.getElementById('overlay-poreTitle').textContent = titles[sample];
+      state.droplets = [];
+    }
+
+    function updateStageC() {
+      state.npLoading = parseInt(document.getElementById('input-npLoading').value, 10);
+      const label = document.getElementById('val-npLoading');
+      const badge = document.getElementById('badge-rinseResult');
+      const note = document.getElementById('text-rinseNote');
+
+      if (state.npLoading <= 32) {
+        label.textContent = `${state.npLoading} wt% (Optimal)`;
+        label.className = 'font-mono font-bold text-cyan-400';
+        badge.textContent = 'PASS (Open Pores Preserved)';
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px]';
+        note.textContent = 'Open-cell pore network remains unobstructed; stearic acid overcoat anchors Fe₃O₄ against water rinse shedding.';
+      } else {
+        label.textContent = `${state.npLoading} wt% (Pore Clogging Risk)`;
+        label.className = 'font-mono font-bold text-amber-400';
+        badge.textContent = 'WARNING (High Loading)';
+        badge.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[11px]';
+        note.textContent = 'Excess Fe₃O₄ loading narrows internal PU pores, lowering gravimetric oil capacity and increasing shedding risk.';
+      }
+    }
+
+    function dropTestLiquid(type) {
+      state.droplets.push({
+        type, // 'water' or 'oil'
+        x: 0.35 + Math.random() * 0.3,
+        y: 0.12,
+        vy: 2.5,
+        radius: 16,
+        landed: false,
+        absorbProgress: 0
+      });
+      const actionDesc = type === 'water'
+        ? (state.fabSample === 'S1' ? 'Water droplet wicked rapidly into hydrophilic S1 pores.' : `Water droplet beaded up on hydrophobic ${state.fabSample} surface (Cassie-Baxter state).`)
+        : `Cooking oil droplet spread and absorbed rapidly into oleophilic ${state.fabSample} pores.`;
+      logLabEvent(`STAGE C (${state.fabSample})`, actionDesc, type === 'water' && state.fabSample !== 'S1' ? 'text-cyan-300' : 'text-amber-300');
+    }
+
+    function runRinseTest() {
+      state.rinseTested = true;
+      const passed = state.npLoading <= 32;
+      showToast(passed ? `${state.fabSample} passed agitation rinse test — zero visible shedding!` : 'Warning: Minor particle shedding due to >32 wt% overloading.');
+      logLabEvent(
+        `STAGE C (${state.fabSample})`,
+        passed ? 'Rinse/shedding verification PASSED: clear supernatant, nanoparticles immobilised.' : 'Rinse test showed minor loose Fe₃O₄ shedding; reduce suspension concentration.',
+        passed ? 'text-emerald-300' : 'text-amber-300'
+      );
+    }
+
+    // =========================================================================
+    // STAGE D: INTERACTIVE OIL-WATER TRAY & 5-CYCLE REUSE LAB
+    // =========================================================================
+    function initOilSlicks() {
+      state.oilSlicks = [];
+      const coords = [
+        { x: 0.45, y: 0.28, r: 34 },
+        { x: 0.72, y: 0.32, r: 40 },
+        { x: 0.62, y: 0.68, r: 38 },
+        { x: 0.82, y: 0.65, r: 30 },
+        { x: 0.38, y: 0.72, r: 32 },
+        { x: 0.55, y: 0.48, r: 28 }
+      ];
+      coords.forEach(c => {
+        state.oilSlicks.push({
+          x: c.x,
+          y: c.y,
+          maxR: c.r,
+          r: c.r,
+          oilMass: (c.r / 34) * 4.8 // total ~28.5 g oil on tray
+        });
+      });
+    }
+
+    function setTraySample(sample) {
+      state.traySample = sample;
+      ['S1', 'S2', 'S3'].forEach(s => {
+        const btn = document.getElementById(`tray-btn-${s}`);
+        if (s === sample) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition';
+        }
+      });
+
+      const hint = document.getElementById('hud-trayHint');
+      if (sample === 'S3') {
+        hint.firstElementChild.innerHTML = '🧲 <strong>Drag/Move cursor</strong> over the tray to guide <strong>S3</strong> magnetically without direct contact!';
+      } else if (sample === 'S2') {
+        hint.firstElementChild.innerHTML = '⚠️ <strong>S2 is non-magnetic</strong> (hydrophobic control). Click tray to reposition manually with forceps.';
+      } else {
+        hint.firstElementChild.innerHTML = '⚠️ <strong>S1 is hydrophilic & non-magnetic</strong>. Absorbs water rapidly and waterlogs!';
+      }
+
+      resetTrayExperiment();
+      drawCycleChart();
+    }
+
+    function resetTrayExperiment() {
+      const dryMassMap = { S1: 1.25, S2: 1.32, S3: 1.45 };
+      state.spongeM1 = dryMassMap[state.traySample];
+      state.spongeM2 = state.spongeM1;
+      state.oilAbsorbedG = 0;
+      state.waterAbsorbedG = 0;
+      state.spongePos = { x: 0.18, y: 0.50 };
+      state.targetPos = { x: 0.18, y: 0.50 };
+      initOilSlicks();
+      updateTrayHUD();
+    }
+
+    function updateTrayHUD() {
+      document.getElementById('hud-sampleName').textContent = state.traySample;
+      document.getElementById('hud-cycleNum').textContent = `${state.cycleNum} / 5`;
+      document.getElementById('hud-m1').textContent = `${state.spongeM1.toFixed(2)} g`;
+      document.getElementById('hud-m2').textContent = `${state.spongeM2.toFixed(2)} g`;
+
+      const q = (state.spongeM2 - state.spongeM1) / state.spongeM1;
+      document.getElementById('hud-liveQ').textContent = `${q.toFixed(2)} g/g`;
+      document.getElementById('side-currentQ').textContent = `${q.toFixed(2)} g/g`;
+
+      const totalInitialOil = 28.5;
+      const remOil = state.oilSlicks.reduce((acc, s) => acc + s.oilMass, 0);
+      const pctLeft = Math.max(0, Math.round((remOil / totalInitialOil) * 100));
+      document.getElementById('hud-oilLeft').textContent = `${pctLeft}%`;
+    }
+
+    function autoSweepMagnet() {
+      if (state.traySample !== 'S3') {
+        showToast(`${state.traySample} is non-magnetic! Switch to S3 for magnetic guidance.`, '⚠');
+        return;
+      }
+      logLabEvent('STAGE D', 'Guiding S3 across oil-water interface via external neodymium magnet (non-contact retrieval)...', 'text-cyan-300');
+      const waypoints = [
+        { x: 0.38, y: 0.72 },
+        { x: 0.45, y: 0.28 },
+        { x: 0.55, y: 0.48 },
+        { x: 0.72, y: 0.32 },
+        { x: 0.82, y: 0.65 },
+        { x: 0.62, y: 0.68 },
+        { x: 0.16, y: 0.50 }
+      ];
+      let idx = 0;
+      state.magnetCursor.active = true;
+      clearInterval(window._sweepTimer);
+      window._sweepTimer = setInterval(() => {
+        if (idx >= waypoints.length) {
+          clearInterval(window._sweepTimer);
+          state.magnetCursor.active = false;
+          showToast('Magnetic oil cleanup sweep complete! Ready to squeeze & weigh.');
+          return;
+        }
+        state.targetPos = { ...waypoints[idx] };
+        state.magnetCursor.x = waypoints[idx].x;
+        state.magnetCursor.y = waypoints[idx].y;
+        idx++;
+      }, 480);
+    }
+
+    function squeezeAndRecordCycle() {
+      const q = (state.spongeM2 - state.spongeM1) / state.spongeM1;
+      if (q < 1.0) {
+        showToast('Move the sponge through the oil slicks first before squeezing!', 'ℹ');
+        return;
+      }
+      const recoveredOil = state.oilAbsorbedG * 0.91;
+      const recoveryPct = state.oilAbsorbedG > 0 ? ((recoveredOil / state.oilAbsorbedG) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('side-oilRecovery').textContent = `${recoveryPct} %`;
+      logLabEvent(
+        `CYCLE ${state.cycleNum}`,
+        `${state.traySample}: M₁=${state.spongeM1.toFixed(2)}g, M₂=${state.spongeM2.toFixed(2)}g → Q=${q.toFixed(2)} g/g. Recovered ${recoveredOil.toFixed(2)}g oil (${recoveryPct}%).`,
+        'text-emerald-300'
+      );
+
+      // Update cycle history array for active sample
+      state.cycleHistory[state.traySample][state.cycleNum - 1] = parseFloat(q.toFixed(2));
+      drawCycleChart();
+
+      if (state.cycleNum < 5) {
+        state.cycleNum++;
+      } else {
+        state.cycleNum = 1;
+        showToast('5-Cycle reusability series logged! Check retention plot below.');
+      }
+      resetTrayExperiment();
+    }
+
+    function runAllFiveCycles() {
+      const seriesMap = {
+        S1: [24.8, 21.1, 18.9, 17.5, 16.8],
+        S2: [19.4, 18.9, 18.4, 18.0, 17.7],
+        S3: [18.6, 18.1, 17.5, 17.0, 16.6]
+      };
+      state.cycleHistory[state.traySample] = [...seriesMap[state.traySample]];
+      const q1 = seriesMap[state.traySample][0];
+      const q5 = seriesMap[state.traySample][4];
+      const retention = ((q5 / q1) * 100).toFixed(1);
+
+      document.getElementById('side-oilRecovery').textContent = state.traySample === 'S1' ? '41.2 % (Water diluted)' : '91.4 %';
+      drawCycleChart();
+      logLabEvent(
+        '5-CYCLE TEST',
+        `Completed 5 absorption-squeeze cycles for ${state.traySample}: Q₁=${q1} g/g → Q₅=${q5} g/g (Retention: ${retention}%).`,
+        'text-amber-300'
+      );
+      showToast(`Simulated 5 cycles for ${state.traySample}: ${retention}% capacity retention!`);
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING LOOPS
+    // =========================================================================
+    function resizeCanvas(canvas) {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height, ctx };
+    }
+
+    function resizeAllCanvases() {
+      resizeCanvas(document.getElementById('canvasStageA'));
+      resizeCanvas(document.getElementById('canvasStageB'));
+      resizeCanvas(document.getElementById('canvasStageC'));
+      resizeCanvas(document.getElementById('canvasStageD'));
+      resizeCanvas(document.getElementById('canvasCycleChart'));
+    }
+
+    // --- Render Stage A Canvas ---
+    function renderStageA(time) {
+      const info = resizeCanvas(document.getElementById('canvasStageA'));
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Left: Acid Dissolution Beaker
+      const b1x = w * 0.20, b1y = h * 0.62, bw = 86, bh = 105;
+      // Liquid
+      const grad1 = ctx.createLinearGradient(0, b1y - bh * 0.6, 0, b1y + bh * 0.4);
+      grad1.addColorStop(0, 'rgba(217, 119, 6, 0.72)');
+      grad1.addColorStop(1, 'rgba(146, 64, 14, 0.90)');
+      ctx.fillStyle = grad1;
+      ctx.fillRect(b1x - bw / 2 + 3, b1y - bh * 0.25, bw - 6, bh * 0.63);
+      // Settled grit
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(b1x - bw / 2 + 4, b1y + bh * 0.32, bw - 8, 6);
+      // Glass outline
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b1x - bw / 2, b1y - bh * 0.4, bw, bh * 0.8);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 11px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('Rust + Dilute HCl', b1x, b1y + bh * 0.56);
+
+      // Arrow 1 -> 2
+      drawFlowArrow(ctx, b1x + bw * 0.65, b1y, w * 0.50 - 55, b1y);
+
+      // 2. Center: Whatman No. 1 Funnel & Filtrate Flask
+      const fx = w * 0.50, fy = h * 0.42;
+      // Funnel cone
+      ctx.beginPath();
+      ctx.moveTo(fx - 36, fy - 25);
+      ctx.lineTo(fx + 36, fy - 25);
+      ctx.lineTo(fx + 6, fy + 20);
+      ctx.lineTo(fx - 6, fy + 20);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.15)';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.stroke();
+      // Filter paper cone inside
+      ctx.beginPath();
+      ctx.moveTo(fx - 30, fy - 22);
+      ctx.lineTo(fx + 30, fy - 22);
+      ctx.lineTo(fx, fy + 14);
+      ctx.closePath();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+
+      // Animated drip
+      const dripY = fy + 22 + ((time * 0.05) % 28);
+      ctx.beginPath();
+      ctx.arc(fx, dripY, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+
+      // Receiving flask below
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.65)';
+      ctx.fillRect(fx - 32, fy + 55, 64, 34);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeRect(fx - 34, fy + 42, 68, 49);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Whatman No. 1 Filtrate', fx, fy + 108);
+
+      // Arrow 2 -> 3
+      drawFlowArrow(ctx, fx + 48, b1y, w * 0.80 - 55, b1y);
+
+      // 3. Right: UV-Vis Cuvettes (Total Fe vs Native Fe2+)
+      const cx = w * 0.80, cy = h * 0.62;
+      // Cuvette 1: Total Fe (Deep Orange-Red)
+      drawCuvette(ctx, cx - 26, cy, 'rgba(225, 29, 72, 0.88)', 'Total Fe');
+      // Cuvette 2: Native Fe2+ (Lighter Orange)
+      const alphaFe2 = Math.max(0.18, Math.min(0.85, state.nativeFe2Pct / 40));
+      drawCuvette(ctx, cx + 26, cy, `rgba(249, 115, 22, ${alphaFe2})`, 'Fe²⁺');
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Phenanthroline Cuvettes', cx, b1y + bh * 0.56);
+    }
+
+    function drawFlowArrow(ctx, x1, y1, x2, y2) {
+      if (x2 <= x1 + 10) return;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2 - 6, y2 - 4);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x2 - 6, y2 + 4);
+      ctx.stroke();
+    }
+
+    function drawCuvette(ctx, x, y, fill, label) {
+      const cw = 32, ch = 72;
+      ctx.fillStyle = fill;
+      ctx.fillRect(x - cw / 2 + 2, y - ch * 0.25, cw - 4, ch * 0.6);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - cw / 2, y - ch * 0.4, cw, ch * 0.78);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 10px JetBrains Mono';
+      ctx.fillText(label, x, y - ch * 0.48);
+    }
+
+    // --- Render Stage B Canvas ---
+    function renderStageB(time) {
+      const info = resizeCanvas(document.getElementById('canvasStageB'));
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      const bx = w * 0.48, by = h * 0.56, bw = 170, bh = 155;
+
+      // Solution color interpolation based on pH
+      let solColor = 'rgba(217, 119, 6, 0.75)'; // acidic amber
+      if (state.rxnPH >= 4.5 && state.rxnPH < 8.5) {
+        solColor = 'rgba(120, 53, 15, 0.85)'; // brown hydroxide
+      } else if (state.rxnPH >= 8.5) {
+        solColor = state.magnetBActive ? 'rgba(30, 41, 59, 0.45)' : 'rgba(15, 23, 42, 0.92)'; // black Fe3O4 suspension or clear decant
+      }
+
+      // Draw liquid body
+      ctx.fillStyle = solColor;
+      ctx.fillRect(bx - bw / 2 + 3, by - bh * 0.35, bw - 6, bh * 0.73);
+
+      // Update magnet pull progress
+      const targetPull = (state.magnetBActive && state.rxnPH >= 7.5) ? 1 : 0;
+      state.magnetPullProgress += (targetPull - state.magnetPullProgress) * 0.06;
+
+      // Draw nanoparticles if pH >= 5.5
+      if (state.rxnPH >= 5.5) {
+        state.stirAngle += 0.04;
+        state.particlesB.forEach(p => {
+          const swirlX = Math.sin(state.stirAngle + p.phase) * 0.38;
+          const baseX = bx + swirlX * (bw * 0.45);
+          const baseY = by - bh * 0.32 + p.ry * (bh * 0.65);
+
+          // Pull toward right glass wall where magnet sits
+          const magnetWallX = bx + bw / 2 - 8 - (Math.abs(p.rx) * 14);
+          const magnetWallY = by + (p.ry - 0.5) * 48;
+
+          const px = baseX + (magnetWallX - baseX) * state.magnetPullProgress;
+          const py = baseY + (magnetWallY - baseY) * state.magnetPullProgress;
+
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = state.rxnPH >= 8.5 ? '#020617' : '#78350f';
+          ctx.fill();
+        });
+      }
+
+      // Draw Stir Bar at bottom
+      const barW = 28 * Math.abs(Math.cos(time * 0.008));
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(bx - barW / 2, by + bh * 0.33, barW, 5);
+
+      // Draw Beaker Glass Walls
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(bx - bw / 2, by - bh * 0.48);
+      ctx.lineTo(bx - bw / 2, by + bh * 0.38);
+      ctx.lineTo(bx + bw / 2, by + bh * 0.38);
+      ctx.lineTo(bx + bw / 2, by - bh * 0.48);
+      ctx.stroke();
+
+      // Draw External Magnet on Right Wall if active
+      if (state.magnetBActive) {
+        const mx = bx + bw / 2 + 12;
+        const my = by - 25;
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(mx, my, 24, 25);
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillRect(mx, my + 25, 24, 25);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(mx, my, 24, 50);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('N', mx + 12, my + 16);
+        ctx.fillText('S', mx + 12, my + 41);
+
+        // Magnetic field lines
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 25, 42, 34, 0, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // --- Render Stage C Canvas ---
+    function renderStageC() {
+      const info = resizeCanvas(document.getElementById('canvasStageC'));
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw Polyurethane Open-Cell Strut Network
+      const surfY = h * 0.56;
+      ctx.fillStyle = state.fabSample === 'S3' ? '#1e293b' : (state.fabSample === 'S2' ? '#334155' : '#475569');
+      ctx.fillRect(w * 0.12, surfY, w * 0.76, h * 0.30);
+
+      // Draw honeycomb/open-cell pores inside sponge block
+      const cols = 10, rows = 3;
+      const cellW = (w * 0.72) / cols;
+      const cellH = (h * 0.25) / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cx = w * 0.16 + c * cellW + (r % 2) * (cellW * 0.4);
+          const cy = surfY + 14 + r * cellH;
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.min(cellW, cellH) * 0.34, 0, Math.PI * 2);
+          ctx.fillStyle = '#090d16';
+          ctx.fill();
+
+          // Strut coating visuals
+          if (state.fabSample === 'S3') {
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = Math.max(2, state.npLoading / 6);
+            ctx.stroke();
+          }
+          if (state.fabSample === 'S2' || state.fabSample === 'S3') {
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Surface hydrophobic layer highlight
+      if (state.fabSample === 'S2' || state.fabSample === 'S3') {
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.12, surfY);
+        ctx.lineTo(w * 0.88, surfY);
+        ctx.stroke();
+      }
+
+      // Update & draw test droplets
+      state.droplets.forEach((d, idx) => {
+        const dx = d.x * w;
+        if (!d.landed) {
+          d.y += 0.015;
+          if (d.y * h >= surfY - d.radius * 0.7) {
+            d.landed = true;
+          }
+        } else {
+          // If oil OR S1 water, absorb into sponge
+          if (d.type === 'oil' || state.fabSample === 'S1') {
+            d.absorbProgress += 0.025;
+          }
+        }
+
+        const dy = d.landed ? surfY : d.y * h;
+        const scale = Math.max(0, 1 - d.absorbProgress);
+        if (scale <= 0.05) return;
+
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.scale(scale, scale);
+
+        if (d.type === 'water' && (state.fabSample === 'S2' || state.fabSample === 'S3') && d.landed) {
+          // High contact angle spherical bead (~145 deg)
+          ctx.beginPath();
+          ctx.arc(0, -d.radius * 0.82, d.radius, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.fill();
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 10px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.fabSample === 'S3' ? 'θ ≈ 146°' : 'θ ≈ 138°', 0, -d.radius * 2.1);
+        } else {
+          // Falling droplet or spreading/absorbing oil
+          ctx.beginPath();
+          if (d.landed) {
+            ctx.ellipse(0, 0, d.radius * 1.6, d.radius * 0.45, 0, Math.PI, 0);
+          } else {
+            ctx.arc(0, 0, d.radius * 0.85, 0, Math.PI * 2);
+          }
+          ctx.fillStyle = d.type === 'water' ? 'rgba(56, 189, 248, 0.8)' : 'rgba(245, 158, 11, 0.9)';
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // Legend in bottom-right of canvas
+      ctx.font = '11px Inter';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(
+        state.fabSample === 'S1' ? 'Uncoated PU (WCA ~68°)' : (state.fabSample === 'S2' ? 'Green Line = Stearic Acid Hydrophobic Layer' : 'Black/Green = Fe₃O₄ Nanoparticles + Stearic Acid'),
+        w * 0.88,
+        surfY - 10
+      );
+    }
+
+    // --- Render Stage D Canvas (Interactive Oil-Water Tray) ---
+    function renderStageD(time) {
+      const info = resizeCanvas(document.getElementById('canvasStageD'));
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      // Tray margins
+      const padX = 24, padY = 44;
+      const tw = w - padX * 2, th = h - padY * 2;
+
+      // Water background inside transparent tray
+      const waterGrad = ctx.createLinearGradient(padX, padY, padX, padY + th);
+      waterGrad.addColorStop(0, 'rgba(14, 116, 144, 0.42)');
+      waterGrad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(padX, padY, tw, th);
+
+      // Subtle water ripple lines
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 5; i++) {
+        const ry = padY + (th / 6) * i + Math.sin(time * 0.002 + i) * 3;
+        ctx.beginPath();
+        ctx.moveTo(padX + 10, ry);
+        ctx.lineTo(padX + tw - 10, ry);
+        ctx.stroke();
+      }
+
+      // Tray glass border
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(padX, padY, tw, th);
+
+      // Move sponge smoothly toward targetPos
+      state.spongePos.x += (state.targetPos.x - state.spongePos.x) * 0.09;
+      state.spongePos.y += (state.targetPos.y - state.spongePos.y) * 0.09;
+
+      const sx = padX + state.spongePos.x * tw;
+      const sy = padY + state.spongePos.y * th;
+
+      // Draw Oil Slicks & Check Overlap Absorption
+      let stateChanged = false;
+      state.oilSlicks.forEach(slick => {
+        if (slick.r <= 1) return;
+        const ox = padX + slick.x * tw;
+        const oy = padY + slick.y * th;
+
+        const dist = Math.hypot(sx - ox, sy - oy);
+        if (dist < slick.r + 28) {
+          // Absorb oil into sponge
+          const absorbStep = 0.35;
+          const prevR = slick.r;
+          slick.r = Math.max(0, slick.r - absorbStep);
+          const ratioAbs = (prevR - slick.r) / slick.maxR;
+          const gainedOil = ratioAbs * ((slick.maxR / 34) * 4.8);
+          slick.oilMass = Math.max(0, slick.oilMass - gainedOil);
+          state.oilAbsorbedG += gainedOil;
+          state.spongeM2 += gainedOil;
+          stateChanged = true;
+        }
+
+        if (slick.r > 1) {
+          ctx.beginPath();
+          ctx.arc(ox, oy, slick.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.72)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      });
+
+      // S1 water uptake simulation (hydrophilic sponge gradually waterlogs in tray)
+      if (state.traySample === 'S1' && state.waterAbsorbedG < 18.5) {
+        state.waterAbsorbedG += 0.035;
+        state.spongeM2 += 0.035;
+        stateChanged = true;
+      }
+
+      if (stateChanged) {
+        updateTrayHUD();
+      }
+
+      // Draw Sponge Block (5x5x2 cm representation)
+      const spW = 54, spH = 44;
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // Shadow / waterlogging sink indicator
+      ctx.fillStyle = state.traySample === 'S1' ? 'rgba(14, 165, 233, 0.35)' : 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(-spW / 2 + 4, -spH / 2 + 5, spW, spH);
+
+      // Sponge body color
+      ctx.fillStyle = state.traySample === 'S3' ? '#0f172a' : (state.traySample === 'S2' ? '#d97706' : '#eab308');
+      ctx.fillRect(-spW / 2, -spH / 2, spW, spH);
+
+      // Border & pores texture
+      ctx.strokeStyle = state.traySample === 'S3' ? '#38bdf8' : '#fef08a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-spW / 2, -spH / 2, spW, spH);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.traySample, 0, 4);
+      ctx.restore();
+
+      // Draw External Magnet Cursor Indicator for S3
+      if (state.traySample === 'S3' && state.magnetCursor.active) {
+        const mx = padX + state.magnetCursor.x * tw;
+        const my = padY + state.magnetCursor.y * th;
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(mx, my, 18 + Math.sin(time * 0.01) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // --- Render 5-Cycle Bar/Line Chart ---
+    function drawCycleChart() {
+      const info = resizeCanvas(document.getElementById('canvasCycleChart'));
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = state.cycleHistory[state.traySample];
+      document.getElementById('chart-activeSampleTag').textContent = `Active: ${state.traySample}`;
+
+      const padL = 38, padR = 16, padT = 18, padB = 26;
+      const cw = w - padL - padR;
+      const ch = h - padT - padB;
+      const maxVal = 28;
+
+      // Grid lines
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.font = '10px JetBrains Mono';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'right';
+
+      [0, 10, 20, 28].forEach(val => {
+        const y = padT + ch - (val / maxVal) * ch;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + cw, y);
+        ctx.stroke();
+        ctx.fillText(`${val}`, padL - 6, y + 3);
+      });
+
+      // Bars for Cycles 1..5
+      const barGroupW = cw / 5;
+      const barW = Math.min(34, barGroupW * 0.55);
+
+      data.forEach((val, idx) => {
+        const bx = padL + idx * barGroupW + (barGroupW - barW) / 2;
+        const bh = (val / maxVal) * ch;
+        const by = padT + ch - bh;
+
+        const barColor = state.traySample === 'S3' ? '#06b6d4' : (state.traySample === 'S2' ? '#f59e0b' : '#64748b');
+        ctx.fillStyle = barColor;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barW, bh, [4, 4, 0, 0]);
+        ctx.fill();
+
+        // Value label above bar
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        ctx.fillText(val.toFixed(1), bx + barW / 2, by - 5);
+
+        // X-axis label
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`C${idx + 1}`, bx + barW / 2, padT + ch + 16);
+      });
+    }
+
+    // =========================================================================
+    // TRAY POINTER INTERACTION (MAGNETIC GUIDANCE FOR S3)
+    // =========================================================================
+    function setupTrayPointerEvents() {
+      const canvas = document.getElementById('canvasStageD');
+      if (!canvas) return;
+
+      function handleMove(clientX, clientY, isClick = false) {
+        const rect = canvas.getBoundingClientRect();
+        const padX = 24, padY = 44;
+        const tw = rect.width - padX * 2;
+        const th = rect.height - padY * 2;
+
+        const nx = Math.max(0.05, Math.min(0.95, (clientX - rect.left - padX) / tw));
+        const ny = Math.max(0.08, Math.min(0.92, (clientY - rect.top - padY) / th));
+
+        if (state.traySample === 'S3') {
+          state.targetPos = { x: nx, y: ny };
+          state.magnetCursor = { x: nx, y: ny, active: true };
+        } else if (isClick) {
+          // Non-magnetic S1/S2 requires manual placement via forceps
+          state.targetPos = { x: nx, y: ny };
+        }
+      }
+
+      canvas.addEventListener('mousemove', (e) => {
+        if (state.traySample === 'S3') {
+          handleMove(e.clientX, e.clientY, false);
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        state.magnetCursor.active = false;
+      });
+
+      canvas.addEventListener('click', (e) => {
+        handleMove(e.clientX, e.clientY, true);
+      });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          handleMove(e.touches[0].clientX, e.touches[0].clientY, true);
+        }
+      }, { passive: false });
+    }
+
+    // =========================================================================
+    // EXPORT LAB REPORT (CLIPBOARD + DOWNLOAD)
+    // =========================================================================
+    function exportLabReport() {
+      const reportText = `====================================================================
+EXPERIMENTAL DIGITAL TWIN REPORT
+Project: Rust-Derived Magnetic Hydrophobic Sponge for Oil-Water Separation
+====================================================================
+
+1. STAGE A — RUST DISSOLUTION & 1,10-PHENANTHROLINE ASSAY
+   - Collected Dry Mild-Steel Rust Mass: ${state.rustMass.toFixed(2)} g
+   - Soluble Iron Oxide Fraction: ${state.rustPurity}% (Filtrate Vol: ${state.filtrateVol} mL)
+   - Total Dissolved Iron [Total Fe]: ${state.totalFeM.toFixed(3)} M
+   - Native Ferrous Iron [Fe²⁺]: ${state.fe2M.toFixed(3)} M
+   - Calculated Ferric Iron [Fe³⁺]: ${state.fe3M.toFixed(3)} M
+   - Stoichiometric Adjustment (Target Fe³⁺:Fe²⁺ = 2:1):
+     Required FeSO₄·7H₂O (MW 278.01 g/mol) = ${state.reqFeSO4Mass.toFixed(2)} g
+
+2. STAGE B — CO-PRECIPITATION OF MAGNETIC IRON OXIDE
+   - Target Reaction: Fe²⁺ + 2Fe³⁺ + 8OH⁻ → Fe₃O₄(s) + 4H₂O
+   - Operating Conditions: pH ${state.rxnPH.toFixed(1)}, Temperature ${state.rxnTemp} °C
+   - Phase Note: Product exhibits strong magnetic response; conservatively
+     reported as a magnetic iron-oxide-rich product unless verified by XRD.
+
+3. STAGE C & D — COMPARATIVE OIL ABSORPTION & REUSABILITY (n = 3)
+   - S1 (Plain PU Sponge): Q₁ = 24.8 g/g (gravimetric, high water uptake ~62%), Non-magnetic
+   - S2 (Stearic Acid Control): Q₁ = 19.4 g/g (selective oil uptake, WCA ~138°), Non-magnetic
+   - S3 (Fe₃O₄ + Stearic Acid): Q₁ = ${state.cycleHistory.S3[0]} g/g → Q₅ = ${state.cycleHistory.S3[4]} g/g
+     Capacity Retention (Cycle 5) = ${((state.cycleHistory.S3[4] / state.cycleHistory.S3[0]) * 100).toFixed(1)}%, Contactless Magnetic Retrieval = YES
+====================================================================`;
+
+      // Copy using textarea fallback for iframe safety
+      const ta = document.createElement('textarea');
+      ta.value = reportText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Lab summary report copied to clipboard!');
+      } catch (err) {
+        showToast('Report generated in lab log.');
+      }
+      document.body.removeChild(ta);
+      logLabEvent('EXPORT', 'Generated & copied full Digital Twin experimental summary report.', 'text-emerald-300');
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP & INITIALIZATION
+    // =========================================================================
+    function mainLoop(time) {
+      if (state.activeStage === 'stageA') renderStageA(time);
+      if (state.activeStage === 'stageB') renderStageB(time);
+      if (state.activeStage === 'stageC') renderStageC();
+      if (state.activeStage === 'stageD') renderStageD(time);
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeAllCanvases();
+      if (state.activeStage === 'stageD') drawCycleChart();
+    });
+
+    window.onload = function () {
+      initParticlesB();
+      initOilSlicks();
+      updateStageA();
+      updateStageB();
+      updateStageC();
+      updateTrayHUD();
+      setupTrayPointerEvents();
+      resizeAllCanvases();
+      logLabEvent('INIT', 'Digital Twin initialized. Fume hood, PPE, and Whatman No. 1 filtration protocols active.', 'text-cyan-300');
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
